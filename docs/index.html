@@ -138,7 +138,7 @@ table.res{width:100%;border-collapse:collapse;font-size:14px}table.res td,table.
 const $app = document.getElementById("app");
 const CORES = ["#e6e6e6","#e24b4a","#c9a93b","#7fb6d9","#8fc98f","#c28fd9","#e8a06a","#9a9a9a"];
 
-const VERSAO_WEB = "0.13.1";
+const VERSAO_WEB = "0.14.0";
 const S = { convite:null, ativa:null, querAbrir:false, fundo:false, cutucada:null, cutucouEm:0, tema:"escuro", juizSeg:0, tela:"login", aba:"entrar", erro:"", iniciando:true, juizOffline:false, conectado:false, nome:null,
   convidado:false, sala:null, jogo:null, caderno:{}, historico:null, cadernoAberto:false,
   atual:null, atualizando:false, pct:null, erroAtual:"", sel:{suspeito:null, arma:null}, acusando:false, acus:{suspeito:null, local:null, arma:null}, ultimoVi:0, vistoN:null, servico:false, vista3d:false, ang:45, elev:32, zoom:1, foco:null, alvo:null, painel:null, chatLido:0, chatVisto:null, som:true, noite:false, fixo:false, blefe:false, lembrando:false, rolando:0, anim:null, prazo:null, tut:null };
@@ -549,6 +549,13 @@ function cartasSabidas(){
   for (const e of v.eventos) if (e.tipo === "carta_revelada" && e.carta) auto.add(e.carta);
   return auto;
 }
+/* De onde vem a certeza sobre uma carta: da sua mão (🃏) ou vista de outro jogador/pública (👁). */
+function origemCarta(c){
+  const v = S.jogo; if (!v) return null;
+  if ((v.sua_mao || []).includes(c)) return "mao";
+  if ((v.cartas_publicas || []).includes(c) || (v.eventos || []).some(e => e.tipo === "carta_revelada" && e.carta === c)) return "vista";
+  return null;
+}
 const marcaLocal = n => (S.tela === "jogo" && S.jogo) ? marcaDe(n).m : null;
 function marcaDe(c){
   if (cartasSabidas().has(c)) return {m:"vista", auto:true};
@@ -737,7 +744,8 @@ function tabuleiro(s, v){
   for (const {r, m, apagada} of rotulos) {
     const c = P(r.x0 + r.larg / 2, r.y0 + r.alt / 2, m.alt + .3);
     quebra(r.nome).forEach((linha, i, tot) => { o += `<text x="${c[0].toFixed(1)}" y="${(c[1] - 2 + i * 9 - (tot.length - 1) * 9).toFixed(1)}" font-size="7.8" text-anchor="middle" fill="${apagada ? "#999" : "#fff"}" pointer-events="none" style="paint-order:stroke;stroke:#000;stroke-width:2.2px">${esc(linha)}</text>`; });
-    const mk = marcaLocal(r.nome), sel = { vista: ["✓", "#2e9e5b"], suspeita: ["?", "#d99a1e"], pensar: ["…", "#6b6bd6"] }[mk];
+    const mk = marcaLocal(r.nome), org = (S.tela === "jogo" && S.jogo) ? origemCarta(r.nome) : null,
+      sel = org === "mao" ? ["🃏", "#7a3fb0"] : org === "vista" ? ["👁", "#2f7fd1"] : { vista: ["✓", "#2e9e5b"], suspeita: ["?", "#d99a1e"], pensar: ["…", "#6b6bd6"] }[mk];
     if (sel) { const q = P(r.x0 + r.larg - .7, r.y0 + .7, m.alt + .3);
       o += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="6.2" fill="${sel[1]}" stroke="#fff" stroke-width="1" pointer-events="none"/><text x="${q[0].toFixed(1)}" y="${(q[1] + .5).toFixed(1)}" font-size="8.5" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#fff" pointer-events="none">${sel[0]}</text>`; }
     if (atalhos.has(r.nome)) { const a = P(r.x0 + r.larg - .4, r.y0 + r.alt - .4, .2); o += `<text x="${a[0]}" y="${a[1]}" font-size="9" text-anchor="middle" dominant-baseline="central" pointer-events="none">🕳️</text>`; }
@@ -1117,7 +1125,7 @@ function mover(d){ S.erro=""; S.alvo=null; enviar({tipo:"mover", destino:d}); }
 function sel(campo, c){ S.sel[campo]=c; desenhar(); }
 function assumir(){ if (!confirm("Assumir a partida? Seu celular passa a ser o juiz e precisa ficar com o app aberto.")) return; enviar({tipo:"assumir"}); }
 function cutucar(){ S.cutucouEm = Date.now(); enviar({tipo:"cutucar"}); setTimeout(desenhar, 30500); desenhar(); }
-function palpitar(){ enviar({tipo:"palpitar", suspeito:S.sel.suspeito, arma:S.sel.arma}); S.sel={suspeito:null,arma:null}; S.blefe=false; }
+function palpitar(){ enviar({tipo:"palpitar", suspeito:S.sel.suspeito, arma:S.sel.arma}); S.sel={suspeito:null,arma:null}; }
 function acusar(){
   const a = S.acus;
   if (!confirm(`Acusar ${a.suspeito}, em ${a.local}, com ${a.arma}? Se errar, você sai do jogo.`)) return;
