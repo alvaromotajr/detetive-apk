@@ -138,7 +138,7 @@ table.res{width:100%;border-collapse:collapse;font-size:14px}table.res td,table.
 const $app = document.getElementById("app");
 const CORES = ["#e6e6e6","#e24b4a","#c9a93b","#7fb6d9","#8fc98f","#c28fd9","#e8a06a","#9a9a9a"];
 
-const VERSAO_WEB = "0.14.0";
+const VERSAO_WEB = "0.15.0";
 const S = { convite:null, ativa:null, querAbrir:false, fundo:false, cutucada:null, cutucouEm:0, tema:"escuro", juizSeg:0, tela:"login", aba:"entrar", erro:"", iniciando:true, juizOffline:false, conectado:false, nome:null,
   convidado:false, sala:null, jogo:null, caderno:{}, historico:null, cadernoAberto:false,
   atual:null, atualizando:false, pct:null, erroAtual:"", sel:{suspeito:null, arma:null}, acusando:false, acus:{suspeito:null, local:null, arma:null}, ultimoVi:0, vistoN:null, servico:false, vista3d:false, ang:45, elev:32, zoom:1, foco:null, alvo:null, painel:null, chatLido:0, chatVisto:null, som:true, noite:false, fixo:false, blefe:false, lembrando:false, rolando:0, anim:null, prazo:null, tut:null };
@@ -187,7 +187,8 @@ function sairDaSala(c, confirmar){
   if (confirmar && !confirm(dono ? "Você é o anfitrião. Sair encerra a partida para todos. Continuar?" : "Sair da sala? Você não poderá voltar.")) return;
   enviar({tipo:"sair_sala", _sala:c});
 }
-function pedirAbrir(){ S.querAbrir = true; S.erro = ""; }
+let _abrirT = 0;
+function pedirAbrir(){ S.querAbrir = true; S.erro = ""; clearTimeout(_abrirT); _abrirT = setTimeout(() => { if (S.querAbrir){ S.querAbrir = false; S.erro = "Demorou demais. Confira a internet e tente de novo."; desenhar(); } }, 20000); }
 function receber(m){
   const c = m.__sala;
   if (c && m.tipo === "erro" && !(c in R)) { S.querAbrir = false; aplicar(m); desenhar(); return; }
@@ -398,7 +399,7 @@ function login(){
 function avisoConvite(){
   return S.convite ? `<div class="card" style="border-color:var(--red)"><b>🔎 Convite para a sala ${esc(S.convite)}</b><button class="main" style="width:100%;margin-top:8px" onclick="entrarConvite()">🚪 Entrar na sala ${esc(S.convite)}</button></div>` : "";
 }
-function entrarConvite(){ const c = S.convite; S.convite = null; pedirAbrir(); enviar({tipo:"entrar_sala", codigo:c}); }
+function entrarConvite(){ const c = S.convite; S.convite = null; pedirAbrir(); desenhar(); enviar({tipo:"entrar_sala", codigo:c}); }
 function lerConvite(c){ c = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); if (c.length >= 4){ S.convite = c; desenhar(); } }
 window.__verConvite = () => { try { if (window.AndroidApp && window.AndroidApp.convite) lerConvite(window.AndroidApp.convite()); } catch(e){} };
 const MAX_SALAS = 3;
@@ -431,11 +432,12 @@ function menu(){
   <h2>Nova sala</h2>
   <div class="card stack"><button class="main" ${cheio?"disabled":""} onclick="criarSalaBateria()">➕ Criar sala</button>
   <input id="codigo" placeholder="Código da sala" maxlength="6" autocapitalize="characters" style="text-align:center;letter-spacing:.2em;text-transform:uppercase" ${cheio?"disabled":""}>
-  <button ${cheio?"disabled":""} onclick="entrarSala()">Entrar na sala</button>
+  <button ${cheio||S.querAbrir?"disabled":""} onclick="entrarSala()">${S.querAbrir?"⏳ Entrando…":"Entrar na sala"}</button>
   ${cheio?`<small>Limite de ${MAX_SALAS} salas ao mesmo tempo. Saia de uma para abrir outra.</small>`:""}</div>
   ${S.convidado ? "" : `<button class="ghost" style="width:100%" onclick="enviar({tipo:'historico'})">📊 Minhas estatísticas</button>`}
   ${S.historico ? estatisticas(S.historico) : ""}
   <button class="ghost" style="width:100%;margin-top:12px" onclick="abrirTutorial()">❓ Como jogar</button>
+  <button class="ghost" style="width:100%;margin-top:8px" onclick="compartilharApp()">📲 Compartilhar o app</button>
   ${rodapeVersao()}`;
 }
 function abrirConfig(){ S.tela = "config"; S.erro = ""; desenhar(); }
@@ -499,6 +501,13 @@ function copiarTexto(txt, aviso){
 }
 const copiarCodigo = () => copiarTexto(S.sala.codigo, "Código copiado: " + S.sala.codigo);
 const copiarLink = () => copiarTexto(linkConvite(S.sala.codigo), "Link copiado. Cole no WhatsApp.");
+const LINK_APK = "https://github.com/alvaromotajr/detetive-apk/releases/latest/download/detetive.apk";
+function compartilharApp(){
+  const txt = `🔎 Vem jogar Detetive comigo!\n\nAndroid (baixa o app direto):\n${LINK_APK}\n\niPhone ou navegador:\nhttps://alvaromotajr.github.io/detetive-apk/`;
+  try { if (window.AndroidApp && typeof window.AndroidApp.compartilhar === "function"){ window.AndroidApp.compartilhar(txt); return; } } catch(e){}
+  try { if (navigator.share){ navigator.share({text: txt}); return; } } catch(e){}
+  copiarTexto(txt, "Texto copiado. Cole no WhatsApp.");
+}
 function convidarWhats(){
   const codigo = S.sala.codigo, txt = `🔎 Vem jogar Detetive comigo!\n\nCódigo da sala:\n\`\`\`${codigo}\`\`\`\n\nToque no link para entrar ou baixar o app (Android e iPhone):\n${linkConvite(codigo)}`;
   try { if (window.AndroidApp && typeof window.AndroidApp.compartilhar === "function"){ window.AndroidApp.compartilhar(txt); return; } } catch(e){}
@@ -1119,7 +1128,7 @@ function aba(a){ S.aba = a; S.erro = ""; desenhar(); }
 function entrarConta(){ S.erro=""; enviar({tipo:"entrar", usuario:val("usuario"), senha:val("senha")}); }
 function cadastrar(){ S.erro=""; enviar({tipo:"registrar", usuario:val("usuario"), senha:val("senha")}); }
 function entrarConvidado(){ S.erro=""; enviar({tipo:"convidado", apelido:val("apelido")}); }
-function entrarSala(){ pedirAbrir(); enviar({tipo:"entrar_sala", codigo:val("codigo")}); }
+function entrarSala(){ const c = val("codigo"); pedirAbrir(); desenhar(); enviar({tipo:"entrar_sala", codigo:c}); }
 function sair(){ S.erro = ""; enviar({tipo:"sair_conta"}); }
 function mover(d){ S.erro=""; S.alvo=null; enviar({tipo:"mover", destino:d}); }
 function sel(campo, c){ S.sel[campo]=c; desenhar(); }

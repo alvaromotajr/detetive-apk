@@ -10,7 +10,7 @@ a.b.main{background:#e24b4a;color:#fff;border-color:#e24b4a;font-weight:700}smal
 <div style="font-size:48px">🔎</div><h1>Você foi convidado!</h1><p>Jogue Detetive com seus amigos. Código da sala:</p>
 <div class="cod" id="cod">-----</div>
 <div id="android"><a class="b main" id="entrar">🚪 Entrar na sala (app instalado)</a>
-<a class="b" href="https://github.com/alvaromotajr/detetive-apk/releases/latest">⬇ Baixar o aplicativo (Android)</a><small>Depois de instalar, volte aqui e toque em "Entrar na sala".</small></div>
+<a class="b" href="https://github.com/alvaromotajr/detetive-apk/releases/latest/download/detetive.apk" download>⬇ Baixar o aplicativo (Android)</a><small>Depois de instalar, volte aqui e toque em "Entrar na sala".</small></div>
 <div id="outros"><a class="b main" id="web">🌐 Jogar no navegador (iPhone ou outro)</a>
 <small>No iPhone: abra no Safari, entre na sala e toque em Compartilhar → Adicionar à Tela de Início.</small></div>
 </div>
@@ -20,7 +20,7 @@ document.getElementById("cod").textContent = cod || "-----";
 const android = /Android/i.test(navigator.userAgent), iphone = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 document.getElementById("android").style.display = iphone ? "none" : "";
 document.getElementById("web").href = "./?sala=" + cod;
-const volta = encodeURIComponent("https://github.com/alvaromotajr/detetive-apk/releases/latest");
+const volta = encodeURIComponent("https://github.com/alvaromotajr/detetive-apk/releases/latest/download/detetive.apk");
 document.getElementById("entrar").href = android
   ? `intent://sala/${cod}#Intent;scheme=detetive;package=com.alvaro.detetive;S.browser_fallback_url=${volta};end`
   : `detetive://sala/${cod}`;

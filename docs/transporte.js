@@ -203,7 +203,7 @@
     limiteSalas();
     if (!/^[A-Z]{3,8}$/.test(codigo)) throw Object.assign(new Error("Sala não encontrada. Confira o código."), { legivel: true });
     const d = await nuvem.lerSala(codigo);
-    if (!d) throw Object.assign(new Error("Sala não encontrada. Confira o código."), { legivel: true });
+    if (!d) throw Object.assign(new Error("Sala encerrada ou inexistente. Confira o código ou peça um novo convite."), { legivel: true });
     if (salas.has(codigo)) return;
     if (d.hostUid === eu.uid) { novaSala(codigo, true); await retomarJuiz(salas.get(codigo)); return; }
     const s = novaSala(codigo, false);
