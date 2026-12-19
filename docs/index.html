@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d0d0d" id="metatema">
 <title>Detetive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@800&family=Fraunces:wght@800&family=Courier+Prime:wght@700&family=Space+Grotesk:wght@500;700&family=Sora:wght@800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -119,6 +121,37 @@ table.res{width:100%;border-collapse:collapse;font-size:14px}table.res td,table.
 .painel.pal .card{background:#2a1847;border-color:#7a4fc4;color:#eadcff}.painel.pal small{color:#bda0f0}
 .painel.pal .trio span{background:#eadcff;color:#1d1030}
 .somb{min-height:34px!important;padding:4px 10px!important;font-size:15px!important;width:auto!important}
+
+/* ---- Estilos visuais (config): noir, caderno, arcade. O "classico" é o visual de antes. ---- */
+:root[data-estilo="noir"]{--bg:#0b0b10;--p1:#16161e;--p2:#1f1f2a;--p3:#2b2b38;--tx:#f3f3f7;--mut:#a9a9ba;--red:#d62839;--ok:#7bd88f;--errbg:#2a1217;--errtx:#ffd0d5;--lembra:#4a1620;--pensar:#1f3558;--vista:#1f3d2a;--susp:#4a3f17}
+:root[data-estilo="caderno"]{--bg:#efe7d3;--p1:#fbf7ec;--p2:#f1e9d4;--p3:#cbbd9a;--tx:#1f2a44;--mut:#5a5f70;--red:#b3261e;--ok:#2f2f2f;--errbg:#fde7e4;--errtx:#7a1f16;--lembra:#fbd0cb;--pensar:#d6e3ff;--vista:#cfeccb;--susp:#fff0b3}
+:root[data-estilo="arcade"]{--bg:#14112b;--p1:#211c47;--p2:#2c2660;--p3:#3b3480;--tx:#ffffff;--mut:#bdb8ea;--red:#ff5d73;--ok:#2ee6c5;--errbg:#3a1530;--errtx:#ffd0dc;--lembra:#5a1d3c;--pensar:#1f3558;--vista:#1f4a45;--susp:#4a3f17}
+:root[data-estilo="noir"],:root[data-estilo="noir"] body{font-family:Inter,system-ui,sans-serif}
+:root[data-estilo="noir"] h1{font-family:"Playfair Display",Georgia,serif;font-weight:800;letter-spacing:0}
+:root[data-estilo="noir"] .card{border-radius:20px}
+:root[data-estilo="noir"] button,:root[data-estilo="noir"] input{border-radius:14px;font-family:inherit}
+:root[data-estilo="noir"] button{min-height:52px}
+:root[data-estilo="noir"] button.main{background:var(--red);border-color:var(--red)}
+:root[data-estilo="noir"] h2{font-size:13px;font-weight:600;letter-spacing:.08em}
+:root[data-estilo="caderno"],:root[data-estilo="caderno"] body{font-family:Inter,system-ui,sans-serif}
+:root[data-estilo="caderno"] h1{font-family:Fraunces,Georgia,serif;font-weight:800;letter-spacing:0}
+:root[data-estilo="caderno"] h2{font-family:"Courier Prime",monospace;font-size:13px;font-weight:700;letter-spacing:.14em}
+:root[data-estilo="caderno"] .code{font-family:"Courier Prime",monospace}
+:root[data-estilo="caderno"] .card{border:1.5px solid var(--tx);border-radius:6px;box-shadow:4px 4px 0 var(--tx)}
+:root[data-estilo="caderno"] button,:root[data-estilo="caderno"] input{border-radius:6px;font-family:inherit;border-width:1.5px}
+:root[data-estilo="caderno"] button.main{background:var(--tx);border-color:var(--tx);color:#fbf7ec}
+:root[data-estilo="caderno"] .tabs button.on,:root[data-estilo="caderno"] .opt button.on{background:var(--tx);color:#fbf7ec}
+:root[data-estilo="arcade"],:root[data-estilo="arcade"] body{font-family:"Space Grotesk",system-ui,sans-serif}
+:root[data-estilo="arcade"] h1{font-family:Sora,sans-serif;font-weight:800;letter-spacing:0}
+:root[data-estilo="arcade"] h2{font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:none;color:var(--mut)}
+:root[data-estilo="arcade"] .card{border:3px solid var(--p3);border-radius:22px}
+:root[data-estilo="arcade"] button,:root[data-estilo="arcade"] input{border-radius:18px;font-family:inherit;border-width:3px;font-weight:700}
+:root[data-estilo="arcade"] button{min-height:54px}
+:root[data-estilo="arcade"] button.main{background:#ffd23f;border-color:#fff;color:#14112b;box-shadow:3px 3px 0 #000}
+:root[data-estilo="arcade"] .tabs button.on,:root[data-estilo="arcade"] .opt button.on{background:#2ee6c5;color:#14112b;border-color:#fff}
+:root[data-estilo="arcade"] .bar.minhavez{border-width:3px}
+:root[data-estilo="arcade"] .carta,:root[data-estilo="arcade"] .trio span{border:2px solid #000}
+.estilos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.estilos button{min-height:56px;text-align:left;font-size:14px}.estilos button.on{outline:3px solid var(--red)}
 </style>
 </head>
 <body>
@@ -138,11 +171,11 @@ table.res{width:100%;border-collapse:collapse;font-size:14px}table.res td,table.
 const $app = document.getElementById("app");
 const CORES = ["#e6e6e6","#e24b4a","#c9a93b","#7fb6d9","#8fc98f","#c28fd9","#e8a06a","#9a9a9a"];
 
-const VERSAO_WEB = "0.15.0";
+const VERSAO_WEB = "0.16.0";
 const S = { convite:null, ativa:null, querAbrir:false, fundo:false, cutucada:null, cutucouEm:0, tema:"escuro", juizSeg:0, tela:"login", aba:"entrar", erro:"", iniciando:true, juizOffline:false, conectado:false, nome:null,
   convidado:false, sala:null, jogo:null, caderno:{}, historico:null, cadernoAberto:false,
   atual:null, atualizando:false, pct:null, erroAtual:"", sel:{suspeito:null, arma:null}, acusando:false, acus:{suspeito:null, local:null, arma:null}, ultimoVi:0, vistoN:null, servico:false, vista3d:false, ang:45, elev:32, zoom:1, foco:null, alvo:null, painel:null, chatLido:0, chatVisto:null, som:true, noite:false, fixo:false, blefe:false, lembrando:false, rolando:0, anim:null, prazo:null, tut:null };
-try { S.vista3d = localStorage.getItem("detetive_3d") === "1"; S.som = localStorage.getItem("detetive_som") !== "0"; S.noite = localStorage.getItem("detetive_noite") === "1"; S.fixo = localStorage.getItem("detetive_fixo") === "1"; S.tema = localStorage.getItem("detetive_tema") || "escuro"; } catch(e){}
+try { S.vista3d = localStorage.getItem("detetive_3d") === "1"; S.som = localStorage.getItem("detetive_som") !== "0"; S.noite = localStorage.getItem("detetive_noite") === "1"; S.fixo = localStorage.getItem("detetive_fixo") === "1"; S.tema = localStorage.getItem("detetive_tema") || "escuro"; S.estilo = localStorage.getItem("detetive_estilo") || "classico"; } catch(e){}
 
 function guardar(k, v){ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k, v);}catch(e){} }
 function ler(k){ try{ return localStorage.getItem(k);}catch(e){ return null; } }
@@ -443,21 +476,27 @@ function menu(){
 function abrirConfig(){ S.tela = "config"; S.erro = ""; desenhar(); }
 function fecharConfig(){ S.tela = "menu"; desenhar(); }
 function escolherTema(t){ S.tema = t; guardar("detetive_tema", t); aplicarTema(); desenhar(); }
+const ESTILOS = [["classico","Clássico","O visual de antes"],["noir","Noir Vidro","Escuro e elegante"],["caderno","Caderno de Campo","Papel e tinta"],["arcade","Arcade","Colorido e divertido"]];
+const FUNDO_ESTILO = {noir:"#0b0b10", caderno:"#efe7d3", arcade:"#14112b"};
+function escolherEstilo(e){ S.estilo = e; guardar("detetive_estilo", e); aplicarTema(); desenhar(); }
 function aplicarTema(){
+  const est = S.estilo && S.estilo !== "classico" ? S.estilo : "";
+  if (est) document.documentElement.dataset.estilo = est; else delete document.documentElement.dataset.estilo;
   let claro = S.tema === "claro";
   if (S.tema === "auto"){ try { claro = window.matchMedia("(prefers-color-scheme: light)").matches; } catch(e){} }
   document.documentElement.dataset.tema = claro ? "claro" : "escuro";
-  const m = document.getElementById("metatema"); if (m) m.content = claro ? "#f4f0e6" : "#0d0d0d";
+  const m = document.getElementById("metatema"); if (m) m.content = FUNDO_ESTILO[est] || (claro ? "#f4f0e6" : "#0d0d0d");
 }
 try { window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (S.tema === "auto") aplicarTema(); }); } catch(e){}
 function config(){
   const t = S.tema;
   return `<div class="bar"><button class="ghost somb" onclick="fecharConfig()" aria-label="Voltar">←</button><h1 style="margin:8px 0 2px">Configurações</h1><span style="width:44px"></span></div>
+  <h2>Estilo visual</h2><div class="card"><div class="estilos">${ESTILOS.map(e=>`<button class="${S.estilo===e[0]?"on":""}" onclick="escolherEstilo('${e[0]}')"><b>${e[1]}</b><br><small>${e[2]}</small></button>`).join("")}</div></div>
   <h2>Tema</h2><div class="card"><div class="opt">
     <button class="${t==="escuro"?"on":""}" onclick="escolherTema('escuro')">🌙 Escuro</button>
     <button class="${t==="claro"?"on":""}" onclick="escolherTema('claro')">☀️ Claro</button>
     <button class="${t==="auto"?"on":""}" onclick="escolherTema('auto')">📱 Automático</button></div>
-    <small>Automático segue o tema do celular.</small></div>
+    <small>Automático segue o tema do celular. Claro e escuro valem só no estilo Clássico.</small></div>
   ${cartaoAvisos()}
   <h2>Som</h2><div class="card"><button style="width:100%" onclick="alternarSom()">${S.som ? "🔊 Som ligado" : "🔇 Som desligado"}</button></div>
   <h2>Ajuda</h2><div class="card stack"><button onclick="abrirTutorial()">❓ Ver o tutorial</button></div>
